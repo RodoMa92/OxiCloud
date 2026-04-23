@@ -9,13 +9,22 @@ set -e
 STORAGE_DIR="/app/storage"
 STATIC_DIR="/app/static"
 
-# Ensure the storage directory exists and is writable by oxicloud
-if [ -d "$STORAGE_DIR" ]; then
+# Set the requested UID and GID for the running user if requested
+if [[ -n "$UID" ]]; then
+    usermod --uid "$UID" oxicloud
+fi
+
+if [[-n "$GID"]]; then
+    groupmod --gid "$GID" oxicloud
+fi
+
+# Ensure the storage directory exists and is writable by oxicloud (if the user didn't explicitly disable this)
+if [[ -d "$STORAGE_DIR" && "$OXICLOUD_STORAGE_CHOWN" == true]]; then
     chown -R oxicloud:oxicloud "$STORAGE_DIR"
 fi
 
 # Ensure static directory is readable
-if [ -d "$STATIC_DIR" ]; then
+if [[ -d "$STATIC_DIR" && "$OXICLOUD_STATIC_CHOWN" == true ]]; then
     chown -R oxicloud:oxicloud "$STATIC_DIR"
 fi
 
