@@ -10,12 +10,14 @@ STORAGE_DIR="/app/storage"
 STATIC_DIR="/app/static"
 
 # Set the requested UID and GID for the running user if requested
-if [[ -n "$UID" ]]; then
-    usermod --uid "$UID" oxicloud
+if [[-n "$GID"]]; then
+    delgroup oxicloud
+    addgroup -g "$GID" -S oxicloud
 fi
 
-if [[-n "$GID"]]; then
-    groupmod --gid "$GID" oxicloud
+if [[ -n "$UID" ]]; then
+    deluser oxicloud
+    adduser -u "$UID" -S oxicloud -G oxicloud
 fi
 
 # Ensure the storage directory exists and is writable by oxicloud (if the user didn't explicitly disable this)
